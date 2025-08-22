@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎬 MovieVerse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --light-bg: #f9f9f9;
+      --light-text: #333;
+      --dark-bg: #121212;
+      --dark-text: #f0f0f0;
+      --accent: #ff4c60;
+      --transition: 0.3s ease;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--light-text);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    body.dark {
+      background-color: var(--dark-bg);
+      color: var(--dark-text);
+    }
+
+    header {
+      padding: 1rem 2rem;
+      background: linear-gradient(to right, #ff4c60, #ff805d);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .toggle-btn {
+      background: white;
+      border: none;
+      border-radius: 20px;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      color: #ff4c60;
+      font-weight: bold;
+    }
+
+    .search-box {
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .search-box input {
+      padding: 0.7rem;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 30px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    .filter-box {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .filter-box select {
+      padding: 0.5rem;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+      font-size: 1rem;
+    }
+
+    .movie-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 1rem 2rem;
+    }
+
+    .movie-card {
+      background-color: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease, background-color var(--transition);
+      cursor: pointer;
+      animation: fadeIn 0.7s ease-in;
+      position: relative;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.05);
+    }
+
+    body.dark .movie-card {
+      background-color: #1e1e1e;
+    }
+
+    .movie-img img {
+      width: 100%;
+      display: block;
+      height: 300px;
+      object-fit: cover;
+    }
+
+    .movie-info {
+      padding: 1rem;
+    }
+
+    .movie-info h3 {
+      margin: 0.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .movie-info p {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    body.dark .movie-info p {
+      color: #aaa;
+    }
+
+    .genre {
+      background: var(--accent);
+      color: white;
+      padding: 0.3rem 0.7rem;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      display: inline-block;
+      margin-top: 0.5rem;
+    }
+
+    .rating {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: gold;
+      color: #000;
+      font-weight: bold;
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .trailer-btn, .fav-btn {
+      margin-top: 10px;
+      padding: 0.3rem 0.6rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .trailer-btn {
+      background: #ff805d;
+      color: white;
+      margin-right: 5px;
+    }
+
+    .fav-btn {
+      background: #ffd700;
+      color: #000;
+    }
+
+    .platform {
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: #888;
+    }
+
+    .expanded {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .expanded-content {
+      background: #222;
+      padding: 2rem;
+      border-radius: 15px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .expanded-content img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .close-btn {
+      background: #ff4c60;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .search-box input {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><i class="fas fa-film"></i> MovieVerse</div>
+    <button class="toggle-btn" id="modeToggle">🌙 Dark Mode</button>
+  </header>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search movies... 🔍">
+  </div>
+
+  <div class="filter-box">
+    <select id="genreFilter">
+      <option value="all">All Genres</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+      <option value="Action">Action</option>
+      <option value="Crime">Crime</option>
+      <option value="Superhero">Superhero</option>
+      <option value="Animation">Animation</option>
+      <option value="Fantasy">Fantasy</option>
+    </select>
+  </div>
+
+  <div class="movie-container" id="movieContainer"></div>
+
+  <div id="expandedModal" class="expanded" style="display: none;">
+    <div class="expanded-content" id="expandedContent"></div>
+  </div>
+
+  <script>
+    const movies = [
+      { title: "Interstellar", genre: "Sci-Fi", rating: 8.6, trailer: "https://www.youtube.com/watch?v=zSWdZVtXT7E", img: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", description: "A team of explorers travel through a wormhole in space.", platform: "Netflix" },
+      { title: "Inception", genre: "Action", rating: 8.8, trailer: "https://www.youtube.com/watch?v=8hP9D6kZseM", img: "https://image.tmdb.org/t/p/w500/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg", description: "A thief who steals corporate secrets through dream-sharing technology.", platform: "Amazon Prime" },
+      { title: "The Dark Knight", genre: "Crime", rating: 9.0, trailer: "https://www.youtube.com/watch?v=EXeTwQWrcwY", img: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg", description: "Batman faces the Joker, a criminal mastermind.", platform: "HBO Max" },
+      { title: "Endgame", genre: "Superhero", rating: 8.4, trailer: "https://www.youtube.com/watch?v=TcMBFSGVi1c", img: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg", description: "The Avengers assemble to reverse Thanos's snap.", platform: "Jio Hotstar" },
+      { title: "Coco", genre: "Animation", rating: 8.4, trailer: "https://www.youtube.com/watch?v=Ga6RYejo6Hk", img: "https://image.tmdb.org/t/p/w500/eKi8dIrr8voobbaGzDpe8w0PVbC.jpg", description: "A boy embarks on a journey to the Land of the Dead.", platform: "Netflix" },
+      { title: "Avatar", genre: "Fantasy", rating: 7.8, trailer: "https://www.youtube.com/watch?v=5PSNL1qE6VY", img: "https://image.tmdb.org/t/p/w500/6EiRUJpuoeQPghrs3YNktfnqOVh.jpg", description: "A paraplegic Marine is dispatched to the moon Pandora.", platform: "Netflix" },
+      { title: "The Matrix", genre: "Sci-Fi", rating: 8.7, trailer: "https://www.youtube.com/watch?v=vKQi3bBA1y8", img: "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", description: "A computer hacker learns about the true nature of his reality.", platform: "Amazone Prime" },
+      { title: "Frozen", genre: "Animation", rating: 7.5, trailer: "https://www.youtube.com/watch?v=TbQm5doF_Uc", img: "https://image.tmdb.org/t/p/w500/kgwjIb2JDHRhNk13lmSxiClFjVk.jpg", description: "Fearless Anna joins forces to find her sister Elsa.", platform: "HBO Max" },
+      { title: "Gladiator", genre: "Action", rating: 8.5, trailer: "https://www.youtube.com/watch?v=owK1qxDselE", img: "https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg", description: "A former Roman General sets out to exact vengeance.", platform: "Jio Hotstar" },
+      { title: "Inside Out", genre: "Animation", rating: 8.1, trailer: "https://www.youtube.com/watch?v=yRUAzGQ3nSY", img: "https://image.tmdb.org/t/p/w500/lRHE0vzf3oYJrhbsHXjIkF4Tl5A.jpg", description: "A young girl's emotions struggle to navigate a move to a new city.", platform: "Jio Hotstar" },
+      { title: "Avengers: Infinity War", genre: "Superhero", rating: 8.4, trailer: "https://www.youtube.com/watch?v=6ZfuNTqbHE8", img: "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg", description: "The Avengers face their most powerful enemy yet — Thanos.", platform: "HBO Max" },
+      { title: "The Lion King", genre: "Animation", rating: 8.5, trailer: "https://www.youtube.com/watch?v=4sj1MT05lAA", img: "https://image.tmdb.org/t/p/w500/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg", description: "A young lion prince flees his kingdom after the death of his father.", platform: "Netflix" },
+      { title: "Doctor Strange", genre: "Superhero", rating: 7.5, trailer: "https://www.youtube.com/watch?v=Lt-U_t2pUHI", img: "https://image.tmdb.org/t/p/w500/uGBVj3bEbCoZbDjjl9wTxcygko1.jpg", description: "A surgeon becomes a powerful sorcerer after a car accident.", platform: "HBO Max" },
+      { title: "Black Panther", genre: "Superhero", rating: 7.3, trailer: "https://www.youtube.com/watch?v=xjDjIWPwcPU", img: "https://image.tmdb.org/t/p/w500/uxzzxijgPIY7slzFvMotPv8wjKA.jpg", description: "T'Challa returns home as king of Wakanda but finds his sovereignty challenged.", platform: "Amazone Prime" },
+      { title: "Tenet", genre: "Sci-Fi", rating: 7.4, trailer: "https://www.youtube.com/watch?v=L3pk_TBkihU", img: "https://image.tmdb.org/t/p/w500/k68nPLbIST6NP96JmTxmZijEvCA.jpg", description: "A secret agent embarks on a mission that unfolds beyond real time.", platform: "MX Player" },
+      { title: "WALL-E", genre: "Animation", rating: 8.4, trailer: "https://www.youtube.com/watch?v=alIq_wG9FNk", img: "https://image.tmdb.org/t/p/w500/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg", description: "A small waste-collecting robot inadvertently embarks on a space journey.", platform: "Netflix" }
+
+    ];
+
+    const container = document.getElementById('movieContainer');
+    const searchInput = document.getElementById('searchInput');
+    const genreFilter = document.getElementById('genreFilter');
+    const toggleBtn = document.getElementById('modeToggle');
+    const body = document.body;
+
+    function displayMovies(movieList) {
+      container.innerHTML = '';
+      movieList.forEach((movie, index) => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.innerHTML = `
+          <div class="rating" onclick="changeRating(${index})">⭐ ${movie.rating}</div>
+          <div class="movie-img" onclick="expandMovie(${index})">
+            <img src="${movie.img}" alt="${movie.title}">
+          </div>
+          <div class="movie-info">
+            <h3>${movie.title}</h3>
+            <p>${movie.description}</p>
+            <span class="genre">${movie.genre}</span><br/>
+            <div class="platform">Available on: ${movie.platform}</div>
+            <button class="trailer-btn" onclick="window.open('${movie.trailer}', '_blank')">Watch Trailer</button>
+            <button class="fav-btn">❤️ Favorite</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function applyFilters() {
+      const value = searchInput.value.toLowerCase();
+      const genre = genreFilter.value;
+      const filtered = movies.filter(movie => {
+        const matchesTitle = movie.title.toLowerCase().includes(value);
+        const matchesGenre = genre === 'all' || movie.genre === genre;
+        return matchesTitle && matchesGenre;
+      });
+      displayMovies(filtered);
+    }
+
+    function expandMovie(index) {
+      const movie = movies[index];
+      const modal = document.getElementById('expandedModal');
+      const content = document.getElementById('expandedContent');
+      content.innerHTML = `
+        <img src="${movie.img}" alt="${movie.title}" />
+        <h2>${movie.title}</h2>
+        <p><strong>Genre:</strong> ${movie.genre}</p>
+        <p><strong>Description:</strong> ${movie.description}</p>
+        <p><strong>Rating:</strong> ⭐ ${movie.rating}</p>
+        <p><strong>Platform:</strong> ${movie.platform}</p>
+        <button class="close-btn" onclick="closeModal()">Close</button>
+      `;
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('expandedModal').style.display = 'none';
+    }
+
+    function changeRating(index) {
+      const newRating = prompt("Enter new rating (0 - 10):", movies[index].rating);
+      if (newRating !== null) {
+        const ratingVal = parseFloat(newRating);
+        if (!isNaN(ratingVal) && ratingVal >= 0 && ratingVal <= 10) {
+          movies[index].rating = ratingVal;
+          applyFilters();
+        } else {
+          alert("Invalid rating. Please enter a value between 0 and 10.");
+        }
+      }
+    }
+
+    searchInput.addEventListener('input', applyFilters);
+    genreFilter.addEventListener('change', applyFilters);
+
+    toggleBtn.addEventListener('click', () => {
+      body.classList.toggle('dark');
+      toggleBtn.textContent = body.classList.contains('dark') ? '☀️ Light Mode' : '🌙 Dark Mode';
+    });
+
+    displayMovies(movies);
+  </script>
+</body>
+</html>
